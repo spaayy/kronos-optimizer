@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KRONOS — Windows Optimizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:     #0d0d12;
+    --bg2:    #16161e;
+    --bg3:    #1e1e2a;
+    --accent: #00d4ff;
+    --red:    #ff4655;
+    --green:  #50dc64;
+    --yellow: #ffd23c;
+    --gray:   #787890;
+    --white:  #dcdceb;
+    --border: #2d2d41;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Exo 2', sans-serif;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  main { position: relative; z-index: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 80px 20px 60px;
+    position: relative; overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 900px; height: 900px; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,212,255,0.07) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    animation: pulse 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity:.6; transform:translate(-50%,-50%) scale(1); }
+    50%      { opacity:1;  transform:translate(-50%,-50%) scale(1.06); }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 4px;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0; animation: fade-up .8s ease .2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(80px, 16vw, 160px);
+    font-weight: 700; line-height: .9; letter-spacing: -2px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0; animation: fade-up .8s ease .4s forwards;
+  }
+
+  .hero-sub {
+    font-size: 13px; letter-spacing: 6px;
+    color: var(--gray); text-transform: uppercase; margin-top: 8px;
+    opacity: 0; animation: fade-up .8s ease .6s forwards;
+  }
+
+  .hero-desc {
+    margin-top: 32px; max-width: 560px;
+    font-size: 17px; font-weight: 300; line-height: 1.7;
+    color: rgba(220,220,235,.7);
+    opacity: 0; animation: fade-up .8s ease .8s forwards;
+  }
+
+  /* ── DOWNLOAD BUTTON ── */
+  .dl-wrap {
+    margin-top: 48px;
+    opacity: 0; animation: fade-up .8s ease 1s forwards;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+
+  .btn-download {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px; font-weight: 700; letter-spacing: 2px;
+    text-decoration: none;
+    padding: 16px 40px;
+    border: none; cursor: pointer;
+    position: relative; overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .btn-download::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: rgba(255,255,255,.15);
+    transform: translateX(-100%);
+    transition: transform .3s;
+  }
+
+  .btn-download:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,212,255,.35); }
+  .btn-download:hover::before { transform: translateX(0); }
+  .btn-download:active { transform: translateY(0); }
+
+  .btn-download svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+
+  .dl-note {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--gray);
+  }
+
+  .hero-scroll {
+    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0; animation: fade-up .8s ease 1.4s forwards;
+  }
+
+  .scroll-line {
+    width: 1px; height: 48px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  .scroll-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 3px; color: var(--gray);
+  }
+
+  @keyframes bounce { 0%,100%{opacity:.4;transform:scaleY(1)} 50%{opacity:1;transform:scaleY(1.3)} }
+  @keyframes fade-up { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── LAYOUT ── */
+  .section { padding: 100px 20px; max-width: 1100px; margin: 0 auto; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 20px; margin-bottom: 56px;
+  }
+
+  .section-number {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; color: var(--accent); letter-spacing: 3px; white-space: nowrap;
+  }
+
+  .section-line { height: 1px; flex: 1; background: linear-gradient(to right, var(--border), transparent); }
+
+  .section-title { font-family: 'Rajdhani', sans-serif; font-size: clamp(28px,5vw,48px); font-weight: 700; letter-spacing: 1px; color: #fff; }
+  .section-title span { color: var(--accent); }
+
+  /* ── STATS ── */
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 2px;
+    max-width: 1100px; margin: 0 auto 2px;
+  }
+
+  .stat-block {
+    background: var(--bg2); border: 1px solid var(--border);
+    padding: 36px 24px; text-align: center;
+  }
+
+  .stat-number {
+    font-family: 'Rajdhani', sans-serif; font-size: clamp(40px,6vw,64px); font-weight: 700;
+    background: linear-gradient(135deg, #fff, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace; font-size: 11px;
+    letter-spacing: 2px; color: var(--gray); margin-top: 8px; text-transform: uppercase;
+  }
+
+  /* ── MODULES ── */
+  .modules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 2px; }
+
+  .module-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    padding: 32px; position: relative; overflow: hidden;
+    transition: border-color .3s, transform .3s;
+  }
+
+  .module-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--c, var(--accent));
+    transform: scaleX(0); transform-origin: left; transition: transform .4s ease;
+  }
+
+  .module-card:hover { border-color: var(--c, var(--accent)); transform: translateY(-3px); }
+  .module-card:hover::before { transform: scaleX(1); }
+
+  .module-card .corner {
+    position: absolute; bottom: 12px; right: 14px;
+    font-family: 'Share Tech Mono', monospace; font-size: 40px; font-weight: 700;
+    color: var(--c, var(--accent)); opacity: .06; line-height: 1;
+    transition: opacity .3s;
+  }
+  .module-card:hover .corner { opacity: .12; }
+
+  .module-icon { font-size: 28px; margin-bottom: 16px; display: block; }
+  .module-name { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 1px; color: #fff; margin-bottom: 12px; }
+  .module-desc { font-size: 14px; line-height: 1.65; color: rgba(220,220,235,.6); margin-bottom: 20px; }
+
+  .module-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .tag {
+    font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1px;
+    padding: 3px 8px; border-radius: 2px;
+    background: var(--tag-bg, rgba(0,212,255,.08));
+    color: var(--tag-color, var(--accent));
+    border: 1px solid var(--tag-border, rgba(0,212,255,.15));
+  }
+
+  /* ── TWEAKS ── */
+  .tweaks-section { background: var(--bg2); padding: 100px 20px; }
+  .tweaks-inner { max-width: 1100px; margin: 0 auto; }
+
+  .tweaks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 1px; }
+
+  .tweak-item {
+    padding: 24px 28px; background: var(--bg3);
+    border-left: 2px solid transparent;
+    transition: border-color .2s, background .2s;
+  }
+
+  .tweak-item:hover { border-left-color: var(--accent); background: rgba(0,212,255,.03); }
+
+  .tweak-label { font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; }
+  .tweak-title { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+  .tweak-desc { font-size: 13px; line-height: 1.6; color: var(--gray); }
+
+  /* ── APPS ── */
+  .apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 2px; }
+
+  .app-item {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 14px 18px; display: flex; align-items: center; gap: 12px;
+    transition: border-color .2s;
+  }
+
+  .app-item:hover { border-color: var(--accent); }
+
+  .app-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .app-name { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--white); }
+  .app-cat { font-size: 10px; color: var(--gray); margin-top: 2px; }
+
+  /* ── CHECKLIST HIGHLIGHT ── */
+  .checklist-box {
+    background: rgba(0,212,255,.05); border: 1px solid rgba(0,212,255,.2);
+    border-left: 3px solid var(--accent);
+    padding: 28px 32px; margin-bottom: 48px;
+    display: flex; gap: 20px; align-items: flex-start;
+  }
+  .checklist-icon { font-size: 28px; flex-shrink: 0; }
+  .checklist-title { font-family:'Rajdhani',sans-serif; font-size:18px; font-weight:700; color:var(--accent); margin-bottom:6px; letter-spacing:1px; }
+  .checklist-text { font-size:14px; line-height:1.65; color:rgba(220,220,235,.7); }
+
+  /* ── APPLY ALL ── */
+  .apply-box {
+    background: linear-gradient(135deg, rgba(255,70,85,.08), rgba(0,212,255,.04));
+    border: 1px solid rgba(255,70,85,.3);
+    padding: 40px 48px; display: flex; align-items: center; gap: 32px;
+    margin-top: 60px; flex-wrap: wrap;
+  }
+
+  .apply-icon { font-size: 48px; }
+  .apply-title { font-family:'Rajdhani',sans-serif; font-size:28px; font-weight:700; color:var(--red); letter-spacing:2px; margin-bottom:8px; }
+  .apply-desc { font-size:15px; line-height:1.65; color:rgba(220,220,235,.65); max-width:600px; }
+
+  /* ── WARNING ── */
+  .warning-box {
+    background: rgba(255,70,85,.06); border: 1px solid rgba(255,70,85,.3);
+    border-left: 3px solid var(--red);
+    padding: 24px 28px; margin-top: 60px;
+    display: flex; gap: 16px; align-items: flex-start;
+  }
+
+  .warning-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .warning-title { font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; color:var(--red); margin-bottom:6px; }
+  .warning-text { font-size:14px; line-height:1.65; color:rgba(220,220,235,.65); }
+
+  /* ── FOOTER ── */
+  footer { border-top: 1px solid var(--border); padding: 48px 20px; text-align: center; }
+  .footer-logo { font-family:'Rajdhani',sans-serif; font-size:32px; font-weight:700; color:var(--accent); letter-spacing:4px; margin-bottom:12px; }
+  .footer-sub { font-family:'Share Tech Mono',monospace; font-size:11px; letter-spacing:3px; color:var(--gray); }
+
+  /* ── DOWNLOAD BOTTOM ── */
+  .dl-bottom {
+    max-width: 1100px; margin: 0 auto;
+    padding: 80px 20px;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 24px;
+  }
+
+  .dl-bottom-title { font-family:'Rajdhani',sans-serif; font-size:clamp(28px,5vw,48px); font-weight:700; color:#fff; letter-spacing:1px; }
+  .dl-bottom-title span { color:var(--accent); }
+  .dl-bottom-desc { font-size:15px; color:rgba(220,220,235,.6); max-width:500px; line-height:1.7; }
+
+  .divider { height:1px; background:linear-gradient(to right, transparent, var(--border), transparent); margin:0 20px; }
+
+  @media(max-width:700px) {
+    .stats-bar { grid-template-columns: repeat(2,1fr); }
+    .apply-box { flex-direction: column; text-align: center; padding: 28px; }
+    .btn-download { clip-path: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <p class="hero-eyebrow">// windows_performance_optimizer :: v2.1</p>
+  <h1 class="hero-title">KRONOS</h1>
+  <p class="hero-sub">System Optimizer for Windows</p>
+  <p class="hero-desc">
+    Uma suíte completa de otimização para Windows, focada em gaming competitivo.
+    Tweaks de registro, rede, energia, serviços e instalação de apps — tudo em um único script.
+  </p>
+
+  <div class="dl-wrap">
+    <!-- Troque o href pelo link real do seu arquivo (Google Drive, GitHub, etc.) -->
+    <a class="btn-download" href="SEU_LINK_AQUI" download="KRONOS.ps1">
+      <svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
+      BAIXAR KRONOS.ps1
+    </a>
+    <span class="dl-note">// Windows 10/11 · Requer Administrador · PowerShell 5.1+</span>
+  </div>
+
+  <div class="hero-scroll">
+    <span class="scroll-label">SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ══ STATS ══ -->
+<div style="padding:0 20px;">
+  <div class="stats-bar">
+    <div class="stat-block"><div class="stat-number">9</div><div class="stat-label">Módulos</div></div>
+    <div class="stat-block"><div class="stat-number">28</div><div class="stat-label">Apps via Winget</div></div>
+    <div class="stat-block"><div class="stat-number">15+</div><div class="stat-label">Tweaks de Registro</div></div>
+    <div class="stat-block"><div class="stat-number">13</div><div class="stat-label">Serviços Removidos</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ MÓDULOS ══ -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-number">01 // MÓDULOS</span>
+    <div class="section-line"></div>
+  </div>
+  <h2 class="section-title">O que o <span>KRONOS</span> faz?</h2>
+  <p style="color:var(--gray);font-size:15px;margin-top:12px;margin-bottom:48px;max-width:600px;line-height:1.7;">
+    Cada módulo é independente — aplique o que quiser, ou use o <em style="color:var(--red)">APLICAR TUDO</em> pra rodar tudo de uma vez com um clique.
+  </p>
+
+  <!-- Checklist highlight -->
+  <div class="checklist-box">
+    <span class="checklist-icon">☑️</span>
+    <div>
+      <div class="checklist-title">INSTALAÇÃO COM SELEÇÃO DE APPS</div>
+      <div class="checklist-text">
+        Ao clicar em <strong style="color:var(--white)">Instalar Programas</strong>, uma janela abre com todos os 28 apps listados — você marca só o que quiser e clica em instalar. Nada é instalado sem você confirmar.
+      </div>
+    </div>
+  </div>
+
+  <div class="modules-grid">
+
+    <div class="module-card" style="--c:#00d4ff;">
+      <span class="module-icon">📦</span>
+      <div class="module-name">INSTALAR PROGRAMAS</div>
+      <div class="module-desc">Abre um checklist com 28 apps essenciais. Você marca o que quiser e instala tudo via <strong>winget</strong> — sem propaganda, sem bloatware, direto da fonte oficial.</div>
+      <div class="module-tags">
+        <span class="tag">28 APPS</span><span class="tag">WINGET</span><span class="tag">CHECKLIST</span>
+      </div>
+      <div class="corner">01</div>
+    </div>
+
+    <div class="module-card" style="--c:#50dc64;">
+      <span class="module-icon">🗂️</span>
+      <div class="module-name">TWEAKS DE REGISTRO</div>
+      <div class="module-desc">Aplica mais de 15 otimizações no registro: desativa Game DVR, Power Throttling, Prefetch, acelera gerenciamento de RAM e prioriza jogos no MMCSS. Inclui tweak específico para NVIDIA.</div>
+      <div class="module-tags">
+        <span class="tag" style="--tag-bg:rgba(80,220,100,.08);--tag-color:#50dc64;--tag-border:rgba(80,220,100,.15);">REGEDIT</span>
+        <span class="tag" style="--tag-bg:rgba(80,220,100,.08);--tag-color:#50dc64;--tag-border:rgba(80,220,100,.15);">NVIDIA</span>
+        <span class="tag" style="--tag-bg:rgba(80,220,100,.08);--tag-color:#50dc64;--tag-border:rgba(80,220,100,.15);">MMCSS</span>
+      </div>
+      <div class="corner">02</div>
+    </div>
+
+    <div class="module-card" style="--c:#ffd23c;">
+      <span class="module-icon">🌐</span>
+      <div class="module-name">OTIMIZAÇÃO DE REDE</div>
+      <div class="module-desc">Reduz latência no TCP desativando o algoritmo de Nagle, muda DNS para Cloudflare (1.1.1.1), desativa IPv6, libera throttling de QoS e desliga Interrupt Moderation na placa de rede.</div>
+      <div class="module-tags">
+        <span class="tag" style="--tag-bg:rgba(255,210,60,.08);--tag-color:#ffd23c;--tag-border:rgba(255,210,60,.15);">NAGLE OFF</span>
+        <span class="tag" style="--tag-bg:rgba(255,210,60,.08);--tag-color:#ffd23c;--tag-border:rgba(255,210,60,.15);">DNS 1.1.1.1</span>
+        <span class="tag" style="--tag-bg:rgba(255,210,60,.08);--tag-color:#ffd23c;--tag-border:rgba(255,210,60,.15);">QoS 100%</span>
+      </div>
+      <div class="corner">03</div>
+    </div>
+
+    <div class="module-card" style="--c:#00d4ff;">
+      <span class="module-icon">🖱️</span>
+      <div class="module-name">OTIMIZAÇÃO USB</div>
+      <div class="module-desc">Desativa o USB Selective Suspend — recurso de economia de energia que introduz micro-stutters e input lag em mouses, teclados e headsets durante uso intenso.</div>
+      <div class="module-tags">
+        <span class="tag">SUSPEND OFF</span><span class="tag">INPUT LAG ↓</span>
+      </div>
+      <div class="corner">04</div>
+    </div>
+
+    <div class="module-card" style="--c:#ff4655;">
+      <span class="module-icon">⚡</span>
+      <div class="module-name">PLANO DE ENERGIA</div>
+      <div class="module-desc">Ativa o Ultimate Performance, desativa Core Parking (todos os cores ativos o tempo todo), desliga Idle Demote/Promote, desativa hibernação e garante CPU sempre em 100% de clock base.</div>
+      <div class="module-tags">
+        <span class="tag" style="--tag-bg:rgba(255,70,85,.08);--tag-color:#ff4655;--tag-border:rgba(255,70,85,.2);">ULTIMATE PERF</span>
+        <span class="tag" style="--tag-bg:rgba(255,70,85,.08);--tag-color:#ff4655;--tag-border:rgba(255,70,85,.2);">CORE PARKING OFF</span>
+      </div>
+      <div class="corner">05</div>
+    </div>
+
+    <div class="module-card" style="--c:#a78bfa;">
+      <span class="module-icon">🛑</span>
+      <div class="module-name">DESATIVAR SERVIÇOS</div>
+      <div class="module-desc">Para e desativa 13 serviços desnecessários que consomem RAM e CPU em background: Xbox Live, SysMain, Windows Search Indexing, Telemetria, Fax, Geolocalização e outros.</div>
+      <div class="module-tags">
+        <span class="tag" style="--tag-bg:rgba(167,139,250,.08);--tag-color:#a78bfa;--tag-border:rgba(167,139,250,.2);">13 SERVIÇOS</span>
+        <span class="tag" style="--tag-bg:rgba(167,139,250,.08);--tag-color:#a78bfa;--tag-border:rgba(167,139,250,.2);">RAM LIVRE</span>
+      </div>
+      <div class="corner">06</div>
+    </div>
+
+    <div class="module-card" style="--c:#fb923c;">
+      <span class="module-icon">🥾</span>
+      <div class="module-name">TWEAKS BCD / BOOT</div>
+      <div class="module-desc">Força uso do TSC (timer interno do CPU) no lugar do HPET, melhora sincronização de clock entre núcleos e reduz o timeout de boot para 3 segundos.</div>
+      <div class="module-tags">
+        <span class="tag" style="--tag-bg:rgba(251,146,60,.08);--tag-color:#fb923c;--tag-border:rgba(251,146,60,.2);">TSC</span>
+        <span class="tag" style="--tag-bg:rgba(251,146,60,.08);--tag-color:#fb923c;--tag-border:rgba(251,146,60,.2);">HPET OFF</span>
+        <span class="tag" style="--tag-bg:rgba(251,146,60,.08);--tag-color:#fb923c;--tag-border:rgba(251,146,60,.2);">BOOT 3s</span>
+      </div>
+      <div class="corner">07</div>
+    </div>
+
+    <div class="module-card" style="--c:#34d399;">
+      <span class="module-icon">🎨</span>
+      <div class="module-name">TWEAKS VISUAIS</div>
+      <div class="module-desc">Desativa animações, transparências e efeitos visuais que consomem GPU/CPU desnecessariamente. Remove OneDrive do startup, desativa SnapAssist e zera o MenuShowDelay.</div>
+      <div class="module-tags">
+        <span class="tag" style="--tag-bg:rgba(52,211,153,.08);--tag-color:#34d399;--tag-border:rgba(52,211,153,.2);">ANIMAÇÕES OFF</span>
+        <span class="tag" style="--tag-bg:rgba(52,211,153,.08);--tag-color:#34d399;--tag-border:rgba(52,211,153,.2);">GPU LIVRE</span>
+      </div>
+      <div class="corner">08</div>
+    </div>
+
+    <div class="module-card" style="--c:#00d4ff;">
+      <span class="module-icon">⚙️</span>
+      <div class="module-name">MSI MODE</div>
+      <div class="module-desc">Ativa Message Signaled Interrupts na GPU e na placa de rede. Reduz latência de interrupções de hardware — elimina stutters causados por interrupções compartilhadas (INTx).</div>
+      <div class="module-tags">
+        <span class="tag">GPU MSI</span><span class="tag">NIC MSI</span><span class="tag">IRQ LATENCY ↓</span>
+      </div>
+      <div class="corner">09</div>
+    </div>
+
+    <div class="module-card" style="--c:#ffd23c; grid-column: span 2;">
+      <span class="module-icon">🔍</span>
+      <div class="module-name">HARDWARE DETECTION</div>
+      <div class="module-desc">Detecta CPU, GPU, SSD e RAM automaticamente e aplica tweaks específicos: Write Cache em NVMe, DisableDynamicPstate em NVIDIA e aviso de afinidade para CPUs X3D. Mostra o status da Memory Compression.</div>
+      <div class="module-tags">
+        <span class="tag" style="--tag-bg:rgba(255,210,60,.08);--tag-color:#ffd23c;--tag-border:rgba(255,210,60,.15);">AUTO-DETECT</span>
+        <span class="tag" style="--tag-bg:rgba(255,210,60,.08);--tag-color:#ffd23c;--tag-border:rgba(255,210,60,.15);">NVMe CACHE</span>
+        <span class="tag" style="--tag-bg:rgba(255,210,60,.08);--tag-color:#ffd23c;--tag-border:rgba(255,210,60,.15);">NVIDIA</span>
+        <span class="tag" style="--tag-bg:rgba(255,210,60,.08);--tag-color:#ffd23c;--tag-border:rgba(255,210,60,.15);">X3D AWARE</span>
+      </div>
+      <div class="corner">10</div>
+    </div>
+
+  </div>
+
+  <div class="apply-box">
+    <span class="apply-icon">🚀</span>
+    <div>
+      <div class="apply-title">APLICAR TUDO</div>
+      <div class="apply-desc">Roda todos os módulos em sequência. Cria um <strong style="color:var(--white)">Restore Point</strong> automaticamente antes de começar — você pode reverter tudo se precisar. Ideal para setup do zero.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ TWEAKS ══ -->
+<section class="tweaks-section">
+  <div class="tweaks-inner">
+    <div class="section-header">
+      <span class="section-number">02 // DETALHES</span>
+      <div class="section-line"></div>
+    </div>
+    <h2 class="section-title">Por que cada tweak <span>importa</span>?</h2>
+    <p style="color:var(--gray);font-size:15px;margin-top:12px;margin-bottom:48px;line-height:1.7;">Cada ajuste tem uma razão técnica. Aqui estão os mais impactantes:</p>
+
+    <div class="tweaks-grid">
+
+      <div class="tweak-item">
+        <div class="tweak-label">NVIDIA</div>
+        <div class="tweak-title">DisableDynamicPstate</div>
+        <div class="tweak-desc">Impede a GPU de variar o clock dinamicamente durante o jogo, eliminando micro-stutters causados por transições de frequência no meio de frames.</div>
+      </div>
+
+      <div class="tweak-item">
+        <div class="tweak-label">MEMÓRIA</div>
+        <div class="tweak-title">Memory Compression OFF</div>
+        <div class="tweak-desc">A compressão de memória usa CPU para comprimir dados na RAM — no gaming isso causa picos de CPU nos momentos mais críticos. Desativando, a RAM trabalha pura.</div>
+      </div>
+
+      <div class="tweak-item">
+        <div class="tweak-label">MOUSE</div>
+        <div class="tweak-title">Aceleração 1:1 Pura</div>
+        <div class="tweak-desc">Zera MouseSpeed, Threshold1, Threshold2 e as curvas SmoothMouseX/Y — garante que cada movimento do mouse corresponde exatamente ao que aparece na tela.</div>
+      </div>
+
+      <div class="tweak-item">
+        <div class="tweak-label">CPU</div>
+        <div class="tweak-title">Power Throttling OFF</div>
+        <div class="tweak-desc">O Windows limita o clock de processos "de baixa prioridade" para economizar energia. Desativado, todo processo roda na frequência máxima disponível.</div>
+      </div>
+
+      <div class="tweak-item">
+        <div class="tweak-label">BOOT</div>
+        <div class="tweak-title">TSC em vez de HPET</div>
+        <div class="tweak-desc">O TSC é o timer interno de cada núcleo do CPU — muito mais preciso e com latência menor que o HPET. Resulta em frametime mais consistente e menos variação de latência.</div>
+      </div>
+
+      <div class="tweak-item">
+        <div class="tweak-label">REDE</div>
+        <div class="tweak-title">Algoritmo de Nagle OFF</div>
+        <div class="tweak-desc">O Nagle agrupa pacotes TCP pequenos para enviar juntos — economiza banda mas adiciona latência. Desativando, cada pacote vai imediatamente, reduzindo ping efetivo.</div>
+      </div>
+
+      <div class="tweak-item">
+        <div class="tweak-label">CPU</div>
+        <div class="tweak-title">Core Parking OFF</div>
+        <div class="tweak-desc">Core Parking "dorme" núcleos ociosos para economizar energia. Quando o jogo precisa de mais cores, há latência para acordá-los. Desativado, todos os cores ficam prontos o tempo todo.</div>
+      </div>
+
+      <div class="tweak-item">
+        <div class="tweak-label">GPU</div>
+        <div class="tweak-title">HAGS OFF</div>
+        <div class="tweak-desc">Hardware-Accelerated GPU Scheduling pode aumentar frame latency em GPUs mais antigas. Desativado, o scheduler padrão (mais maduro e estável) assume o controle.</div>
+      </div>
+
+      <div class="tweak-item">
+        <div class="tweak-label">DISCO</div>
+        <div class="tweak-title">NTFS: LastAccess OFF</div>
+        <div class="tweak-desc">O NTFS grava um timestamp toda vez que qualquer arquivo é lido. Em SSDs com muitos acessos simultâneos, isso gera writes desnecessários. Desativando reduz I/O em background.</div>
+      </div>
+
+      <div class="tweak-item">
+        <div class="tweak-label">SISTEMA</div>
+        <div class="tweak-title">Win32PrioritySeparation</div>
+        <div class="tweak-desc">Controla quanto tempo de CPU o Windows reserva para o processo em foco. Configurado para priorizar o jogo ativo com quantum de tempo maior, resultando em frames mais consistentes.</div>
+      </div>
+
+      <div class="tweak-item">
+        <div class="tweak-label">GPU</div>
+        <div class="tweak-title">MSI Mode</div>
+        <div class="tweak-desc">Message Signaled Interrupts elimina o compartilhamento de linha IRQ. Com MSI, cada interrupção vai direto ao CPU sem passar pelo controlador PIC — reduz latência da GPU e da NIC.</div>
+      </div>
+
+      <div class="tweak-item">
+        <div class="tweak-label">SISTEMA</div>
+        <div class="tweak-title">Telemetria / WER OFF</div>
+        <div class="tweak-desc">O Windows Error Reporting e Telemetria enviam dados para a Microsoft periodicamente — causando picos de I/O e uso de rede nos momentos mais inesperados. Desativados completamente.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ APPS ══ -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-number">03 // PROGRAMAS</span>
+    <div class="section-line"></div>
+  </div>
+  <h2 class="section-title">28 apps, <span>você escolhe quais</span></h2>
+  <p style="color:var(--gray);font-size:15px;margin-top:12px;margin-bottom:40px;line-height:1.7;">
+    Todos instalados via <code style="background:var(--bg3);padding:2px 8px;border-radius:3px;color:var(--accent);font-family:'Share Tech Mono',monospace;font-size:13px;">winget</code>. Uma janela de checklist deixa você marcar só o que quiser.
+  </p>
+
+  <div class="apps-grid">
+    <div class="app-item"><div class="app-dot" style="background:#ff4655;"></div><div><div class="app-name">Steam</div><div class="app-cat">Gaming</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#5865f2;"></div><div><div class="app-name">Discord</div><div class="app-cat">Comunicação</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#1db954;"></div><div><div class="app-name">Spotify</div><div class="app-cat">Música</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#ff5500;"></div><div><div class="app-name">OBS Studio</div><div class="app-cat">Streaming</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#00d4ff;"></div><div><div class="app-name">MSI Afterburner</div><div class="app-cat">GPU OC</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#ffd23c;"></div><div><div class="app-name">HWiNFO</div><div class="app-cat">Monitoramento</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#50dc64;"></div><div><div class="app-name">GPU-Z</div><div class="app-cat">Info GPU</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#00d4ff;"></div><div><div class="app-name">CPU-Z</div><div class="app-cat">Info CPU</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#00d4ff;"></div><div><div class="app-name">NVCleanstall</div><div class="app-cat">Driver NVIDIA</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#50dc64;"></div><div><div class="app-name">CrystalDiskInfo</div><div class="app-cat">Saúde SSD</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#007acc;"></div><div><div class="app-name">VS Code</div><div class="app-cat">Dev</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#ffd23c;"></div><div><div class="app-name">Python 3.12</div><div class="app-cat">Dev</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#f05032;"></div><div><div class="app-name">Git</div><div class="app-cat">Dev</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#338fff;"></div><div><div class="app-name">Brave</div><div class="app-cat">Browser</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#00d4ff;"></div><div><div class="app-name">ShareX</div><div class="app-cat">Screenshot</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#e84d3d;"></div><div><div class="app-name">VLC</div><div class="app-cat">Mídia</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#ffd23c;"></div><div><div class="app-name">AutoHotkey</div><div class="app-cat">Automação</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#1679db;"></div><div><div class="app-name">Wireshark</div><div class="app-cat">Rede / Debug</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#50dc64;"></div><div><div class="app-name">System Informer</div><div class="app-cat">Processos</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#00d4ff;"></div><div><div class="app-name">OpenTabletDriver</div><div class="app-cat">Tablet / osu!</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#ffd23c;"></div><div><div class="app-name">7-Zip</div><div class="app-cat">Arquivos</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#80c342;"></div><div><div class="app-name">Notepad++</div><div class="app-cat">Editor texto</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#00d4ff;"></div><div><div class="app-name">Everything</div><div class="app-cat">Busca rápida</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#1a8dd4;"></div><div><div class="app-name">qBittorrent</div><div class="app-cat">Torrent</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#50dc64;"></div><div><div class="app-name">TreeSize Free</div><div class="app-cat">Disco</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#0078d4;"></div><div><div class="app-name">PowerToys</div><div class="app-cat">Utilitários</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#ff4655;"></div><div><div class="app-name">Rufus</div><div class="app-cat">USB Boot</div></div></div>
+    <div class="app-item"><div class="app-dot" style="background:#0078d4;"></div><div><div class="app-name">Autoruns</div><div class="app-cat">Startup</div></div></div>
+  </div>
+
+  <div class="warning-box">
+    <span class="warning-icon">⚠️</span>
+    <div>
+      <div class="warning-title">REQUER ADMINISTRADOR</div>
+      <div class="warning-text">
+        O KRONOS precisa ser executado como Administrador. O script detecta isso automaticamente e se re-executa com elevação se necessário.
+        Alguns tweaks (BCD, MSI Mode) requerem reinicialização para entrar em efeito.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DOWNLOAD BOTTOM ══ -->
+<div class="divider"></div>
+<div class="dl-bottom">
+  <div class="dl-bottom-title">Pronto para <span>otimizar</span>?</div>
+  <div class="dl-bottom-desc">Baixe o script, execute como Administrador e deixe o KRONOS fazer o trabalho.</div>
+  <a class="btn-download" href="SEU_LINK_AQUI" download="KRONOS.ps1">
+    <svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
+    BAIXAR KRONOS.ps1
+  </a>
+  <span style="font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--gray);">// Windows 10/11 · PowerShell 5.1+ · Administrador</span>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-logo">KRONOS</div>
+  <div class="footer-sub">// Windows Performance Optimizer — v2.1</div>
+</footer>
+
+</main>
+</body>
+</html>
